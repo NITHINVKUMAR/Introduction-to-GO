@@ -4,7 +4,80 @@ package main
 //Importing the fmt package for formatted I/O
 import "fmt"
 
+// Defining an interface
+// All the methods in interface are public by default and all should be implemented by the struct if not implemented it will throw an error
+type SellableProduct interface {
+	buy()
+	getDiscount() int
+}
+type Product struct {
+	Name    string
+	Price   int
+	company string
+}
+
+//Here in struct we cannot create a constructor like in other languages
+//But we ca ncreate a function that acts as a
+func NewProduct(name string, price int, company string) *Product {
+	p := Product{
+		Name:    name,
+		Price:   price,
+		company: company,
+	}
+	return &p
+} //This is a function that returns a pointer to a Product struct
+func copyOfProduct(p Product) {
+	p.Name = "Macbook Pro"
+}
+func passByReference(p *Product) {
+	p.Name = "Macbook Air"
+}
+
+//Member function of struct Product
+func (p *Product) DisplayInfo(short bool) {
+	if short {
+		fmt.Println("Product Name:", p.Name)
+		return
+	}
+	fmt.Println("Product Name:", p.Name)
+	fmt.Println("Product Price:", p.Price)
+	fmt.Println("Product Company:", p.company)
+}
+
+func (p *Product) buy() {
+	fmt.Println("Buying the product:", p.Name)
+}
+func (p *Product) getDiscount() int {
+	discount := p.Price * 20 / 100
+	fmt.Println("Discount for product:", p.Name, "for price", p.Price)
+	return discount
+}
+
+// This function acts as polymorphism as same function works with different types ex(Product,Book etc) that both satisfy the same interface
+func check_discount_and_buy(p SellableProduct) {
+	discount := p.getDiscount()
+	if discount > 30 {
+		fmt.Println("Discount is good,Buying the Product")
+		p.buy()
+		return
+	} else {
+		fmt.Println("Discount is not good, Not buying the Product")
+		return
+	}
+}
 func main() {
+	newProduct := NewProduct("Iphone", 999, "Apple")
+	fmt.Println("Product Name:", newProduct.Name)
+	fmt.Println("Product Price:", newProduct.Price)
+	fmt.Println("Product Company:", newProduct.company)
+	check_discount_and_buy(newProduct)
+	// newProduct.DisplayInfo(false)
+	newProduct.DisplayInfo(true)
+	// copyOfProduct(*newProduct)
+	// fmt.Println("After copyOfProduct call, Product Name:", newProduct.Name) // Name will remain unchanged
+	// passByReference(newProduct)
+	// fmt.Println("After passByReference call, Product Name:", newProduct.Name) // Name will be changed to "Macbook Air"
+
 	// var productName string = "Iphone"
 	// fmt.Println("Product Name:", productName)
 	// var productPrice int
@@ -24,12 +97,12 @@ func main() {
 	// fmt.Println("Stock:", stock)
 
 	// loops_demo()
-	arrays_demo()
-	maps_demo()
+	// arrays_demo()
+	// maps_demo()
 
-	x, y := check_odd_even(5)
-	fmt.Println(x, y)
-	pointers_demo()
+	// x, y := check_odd_even(5)
+	// fmt.Println(x, y)
+	// pointers_demo()
 }
 
 func loops_demo() {
@@ -109,7 +182,6 @@ func pointers_demo() {
 	fmt.Println("Address of a:", &a)
 	fmt.Println("Value of ptr (address of a):", ptr)
 	fmt.Println("Value at address ptr:", *ptr)
-
 }
 
 // To run this code, use the command: go run class1.go
